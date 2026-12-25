@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>HWGarage</title>
+<meta name="claude:search" content="HWGarage est un carnet de collection de petites voitures miniatures, en français. On y ajoute ses voitures avec photo, série, année, rareté et valeur, on repère les doublons, on tient une liste à chasser et on suit la valeur totale. En-tête orange et rouge avec un damier, gros boutons pour téléphone. Elle s’installe sur le téléphone et marche hors ligne. Écrite en police comique. Autres noms : diecast tracker, inventaire de voitures miniatures.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#d9480f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HWGarage">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1416);--card:light-dark(#f5f1f2,#2b2124);--ink:light-dark(#221417,#faf2f3);--soft:light-dark(#6b565b,#c4b0b5);--line:light-dark(#dccfd2,#493a3e);--red:#c9182b;--link:light-dark(#b01224,#ff8f9b);--sun:#ffd23f;--warn:light-dark(#fff0bd,#4a3a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 "Comic Neue","Comic Sans MS","Chalkboard SE",cursive;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.1;font-weight:800}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:48px;border:0;border-radius:12px;padding:10px 16px;background:var(--card);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);text-align:center}
+.main{background:var(--red);color:#fff}.sun{background:var(--sun);color:#221417}
+button:disabled{opacity:.55}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:17px}
+.soft{color:var(--soft)}.wrap{max-width:1000px;margin:auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:#d9480f;color:#fff;overflow:hidden;position:relative;border-bottom:10px solid #c9182b}
+header .wrap{padding-block:max(20px,env(safe-area-inset-top)) 44px;position:relative;z-index:1}
+h1{font-size:21px;font-weight:700}
+#total{font-size:clamp(44px,14vw,64px);font-weight:800;line-height:1.05;margin-top:8px}
+#sub{font-weight:500}
+header>svg{position:absolute;right:-34px;bottom:10px;width:250px;color:var(--sun)}
+.flag{position:absolute;inset:auto 0 0;height:24px;background:repeating-conic-gradient(#fff 0 25%,#221417 0 50%) 0 0/24px 24px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="car" viewBox="0 0 250 100">
+<ellipse cx="125" cy="92" rx="112" ry="6" fill="#000" opacity=".22"/>
+<path d="M12 74c-5-18 3-27 24-31l38-6C91 17 108 10 139 10c32 0 47 10 62 28 20 3 34 11 36 25 1 8-1 12-7 14H20c-4 0-7-1-8-3z" fill="currentColor"/>
+<path d="M10 64h228c0 8-2 11-8 13H20c-6-1-9-5-10-13z" fill="#000" opacity=".2"/>
+<path d="M88 37c10-12 20-17 38-18v18zM134 19h8c20 0 32 6 43 18h-51z" fill="#24343d"/><path d="M96 33l12-9 6-2-12 14zM142 20l9 1-14 15h-3v-7z" fill="#fff" opacity=".35"/>
+<path d="M37 45c34-9 60-6 92-5s60-2 78 0" fill="none" stroke="#fff" stroke-width="3" opacity=".45"/>
+<path d="M14 54l17-3c3 5 0 10-5 11H12z" fill="#fff"/><path d="M228 52l8 5v7h-9z" fill="#8d0d1b"/><path d="M131 40v26M146 47h12" stroke="#000" stroke-width="2.5" opacity=".35" fill="none"/>
+<g id="w"><circle cx="58" cy="76" r="19" fill="#1d1719"/><circle cx="58" cy="76" r="11" fill="#e9e4e5"/><path d="M58 65v22M47 76h22M50 68l16 16M66 68L50 84" stroke="#8b8084" stroke-width="2.5"/><circle cx="58" cy="76" r="4" fill="#c9182b"/></g><use href="#w" x="134"/>
+</symbol></svg>
+<header><div class="wrap"><h1>HWGarage</h1><p id="total">…</p><p id="sub">Ouverture du garage…</p></div><div class="flag"></div></header>
+<style>
+main{padding-block:18px 120px}
+#note{background:var(--warn);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}.tools input{grid-column:1/-1}
+.tools select{font-size:16px;padding-inline:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:12px}
+.car{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0;background:var(--card);border-radius:16px;overflow:hidden;text-align:left;font-weight:400;position:relative}
+.pic{display:grid;place-items:center;aspect-ratio:4/3;background:light-dark(#e6dcde,#3a2d31);overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}.pic svg{width:86%}
+.car div{padding:10px 12px 12px}.car b{display:block;line-height:1.2;overflow-wrap:anywhere}.car small{display:block;font-size:14px;color:var(--soft);line-height:1.3;margin-top:3px}.car strong{display:block;margin-top:6px;font-size:18px}
+.tag{position:absolute;left:8px;top:8px;border-radius:8px;padding:2px 9px;font-size:14px;font-weight:700;background:#221417;color:#fff}
+.STH{background:var(--sun);color:#221417}.TH{background:#dfe3e6;color:#221417}.qty{left:auto;right:8px;background:var(--red)}
+.empty{text-align:center;padding:34px 12px}.empty svg{width:200px;color:var(--red)}.empty p{margin:10px auto 16px;max-width:34ch}
+</style>
+<main class="wrap"><p id="note" role="status" hidden></p>
+<section id="v-cars"><h2 id="listTitle" style="margin-bottom:14px">Mes voitures</h2>
+<div class="tools" id="tools"><input id="q" type="search" placeholder="Chercher une voiture" aria-label="Chercher une voiture"><select id="fBrand" aria-label="Marque"></select><select id="fTag" aria-label="Rareté"><option value="">Raretés</option><option>TH</option><option>STH</option><option>Chase</option><option>Premium</option><option value="dup">Doublons</option></select><select id="sort" aria-label="Trier" style="grid-column:1/-1"><option value="new">Dernières ajoutées d’abord</option><option value="name">Par nom, de A à Z</option><option value="value">Les plus chères d’abord</option><option value="year">Les plus récentes d’abord</option></select></div>
+<div class="grid" id="grid"></div></section>
+<style>
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 22px}.figs div{background:var(--card);border-radius:16px;padding:14px}.figs b{display:block;font-size:25px;font-weight:800;line-height:1.2}
+#chart{width:100%;height:190px;display:block;margin:8px 0 24px}h3{font-size:19px;margin-bottom:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0}.row i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--red)}
+.stackb{display:grid;gap:12px;max-width:520px}.stackb p{margin-top:8px}
+</style>
+<section id="v-value" hidden><h2>Valeur</h2><div class="figs" id="figs"></div><h3>Évolution</h3><p class="soft" id="chartNote"></p><svg id="chart" role="img" aria-label="Évolution de la valeur totale"></svg><h3>Les plus précieuses</h3><div id="top" style="margin-bottom:24px"></div><h3>Par marque</h3><div id="brands"></div></section>
+<section id="v-save" hidden><h2>Sauvegarde</h2><div class="stackb">
+<p>Tes voitures et leurs photos sont gardées <b>sur ce téléphone</b>. Si tu effaces les données du navigateur ou changes de téléphone, elles partent avec. Télécharge une sauvegarde de temps en temps !</p><p class="soft" id="lastB"></p>
+<button class="main" id="bkp">Télécharger une sauvegarde</button><button id="csv">Télécharger la liste pour Excel</button>
+<label class="btn" for="rest" tabindex="0">Remettre une sauvegarde</label><input id="rest" type="file" accept=".json,application/json" hidden>
+<button class="sun" id="inst" hidden>Installer HWGarage sur l’écran d’accueil</button><p class="soft" id="instMsg" hidden></p>
+<p class="soft">Remettre une sauvegarde rajoute les voitures manquantes et remplace celles qui existent déjà. Rien n’est effacé.</p></div></section></main>
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:2px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}
+nav div{max-width:600px;margin:auto;display:grid;grid-template-columns:1fr 1fr 76px 1fr 1fr;align-items:center}
+nav button{background:none;border-radius:0;flex-direction:column;gap:2px;font-size:13px;font-weight:500;padding:8px 0;min-height:64px;color:var(--soft)}
+nav button[aria-current=page]{color:var(--link);font-weight:700}nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav #add{width:64px;height:64px;border-radius:50%;background:var(--sun);color:#221417;margin:-22px auto 6px;padding:0;box-shadow:0 3px 0 #b88d00}nav #add svg{width:34px;height:34px;stroke-width:3}
+#toast{position:fixed;left:16px;right:16px;bottom:104px;max-width:520px;margin:auto;background:#221417;color:#fff;border:1px solid #6b565b;border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:6;min-height:56px}
+#toast button{background:var(--sun);color:#221417}
+</style>
+<div id="toast" role="status" hidden><span></span><button>Annuler</button></div>
+<nav aria-label="Menu"><div>
+<button data-v="own" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12M7 21v-9h10v9M7 16h10"/></svg>Garage</button>
+<button data-v="hunt"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M11 8v6M8 11h6"/></svg>À chasser</button>
+<button id="add" aria-label="Ajouter une voiture"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+<button data-v="value"><svg viewBox="0 0 24 24"><path d="M3 20h18M4 15l5-5 4 3 7-8M15 5h5v5"/></svg>Valeur</button>
+<button data-v="save"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Sauver</button></div></nav>
+<style>
+dialog{border:0;padding:0;margin:0 auto;width:100%;max-width:640px;height:100%;max-height:100%;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+.bar{position:sticky;top:0;z-index:2;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px}.bar h2{font-size:21px}.bar button{background:none;color:#fff}
+form{padding:16px 16px 40px;display:grid;gap:14px}label.f{display:grid;gap:4px;font-weight:500}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#big{border-radius:16px;color:var(--red)}.say{background:var(--warn);border-radius:12px;padding:12px 14px}.say button,.say .btn{margin-top:10px;width:100%;background:var(--sun);color:#221417}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:12px;padding:4px}.seg label{display:grid;place-items:center;min-height:46px;border-radius:9px;font-weight:700;cursor:pointer}.seg input{position:absolute;opacity:0;width:1px;min-height:0;height:1px}.seg label:has(:checked){background:var(--red);color:#fff}.seg label:has(:focus-visible){outline:3px solid var(--sun)}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div class="bar"><h2 id="dt">Nouvelle voiture</h2><button id="close" type="button">Fermer</button></div>
+<form id="form" autocomplete="off" novalidate>
+<div class="say" id="leave" hidden>Tu n’as pas enregistré tes changements.<button type="button" id="leaveYes">Quitter sans enregistrer</button></div>
+<div class="pic" id="big"></div>
+<div class="two" id="photoBtns"><label class="btn" for="cam">Prendre une photo</label><label class="btn" for="gal">Choisir une image</label></div>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden><input id="gal" type="file" accept="image/*" hidden>
+<div class="seg"><label><input type="radio" name="status" value="own">Je l’ai</label><label><input type="radio" name="status" value="hunt">Je la cherche</label></div>
+<label class="f">Nom de la voiture<input id="name" name="name" maxlength="120" placeholder="Ex. Land Rover Defender 90"></label>
+<div class="say" id="dup" hidden><span></span><button type="button" id="plus">J’en ai un de plus</button></div>
+<div class="two"><label class="f">Marque<input id="brand" name="brand" list="bl" maxlength="60"></label><label class="f">Année<input id="year" name="year" inputmode="numeric" maxlength="4"></label></div>
+<datalist id="bl"><option>Hot Wheels<option>Matchbox<option>Majorette<option>Mini GT<option>Tomica<option>Greenlight<option>Siku<option>Bburago<option>Maisto</datalist>
+<label class="f">Série<input id="series" name="series" maxlength="120"></label>
+<div class="two"><label class="f">Rareté<select id="tag" name="tag"><option value="">Normale</option><option value="TH">TH (Treasure Hunt)</option><option value="STH">STH (Super)</option><option>Chase</option><option>Premium</option></select></label><label class="f">Couleur<input id="color" name="color" maxlength="40"></label></div>
+<div class="two"><label class="f">Valeur (€)<input id="value" name="value" inputmode="decimal" placeholder="0,00"></label><label class="f">Prix payé (€)<input id="paid" name="paid" inputmode="decimal" placeholder="0,00"></label></div>
+<p class="soft" style="font-size:15px;margin-top:-6px">Prix pour un seul exemplaire.</p>
+<a class="btn" id="ebay" target="_blank" rel="noopener" hidden>Voir les prix vendus sur eBay</a>
+<label class="f">Nombre d’exemplaires<input id="qty" name="qty" inputmode="numeric" maxlength="3"></label>
+<label class="f">Remarque<textarea id="memo" name="memo" rows="2" maxlength="600"></textarea></label>
+<p id="err" class="say" role="alert" hidden></p>
+<button class="main" id="ok">Enregistrer</button><button type="button" id="del" style="color:var(--link)">Supprimer cette voiture</button>
+</form></dialog>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const eur=n=>new Intl.NumberFormat('fr-BE',{style:'currency',currency:'EUR'}).format(n);
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const TAGS=['TH','STH','Chase','Premium'],COL=['#c9182b','#1f7ac2','#e58a00','#5b4bb5','#137d74'];
+let idb,cars=[],hist=[],urls={},view='own',cur=null,blob=null,dirty=false,ready=false,tt;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const num=s=>{const n=parseFloat(String(s??'').replace(/[\s€]/g,'').replace(',','.'));return n>0&&n<1e7?Math.round(n*100)/100:0};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const day=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString('fr-BE',{day:'numeric',month:'short'})};
+const text=(v,n)=>String(v??'').trim().slice(0,n);
+const clean=c=>({name:text(c.name,120),brand:text(c.brand,60),series:text(c.series,120),year:/^\d{4}$/.test(c.year)?String(c.year):'',tag:TAGS.includes(c.tag)?c.tag:'',color:text(c.color,40),value:num(c.value),paid:num(c.paid),qty:Math.min(999,Math.max(1,parseInt(c.qty)||1)),memo:text(c.memo,600),status:c.status==='hunt'?'hunt':'own',photo:/^[\w.~:@+-]+$/.test(c.photo||'')?c.photo:'',created:Number(c.created)||Date.now()});
+const own=()=>cars.filter(c=>c.status==='own'),sum=(l,k)=>l.reduce((a,c)=>a+c[k]*c.qty,0),count=l=>l.reduce((a,c)=>a+c.qty,0);
+const pic=c=>c.photo&&urls[c.photo]?`<img loading="lazy" alt="" src="${urls[c.photo]}">`:`<svg viewBox="0 0 250 100" style="color:${COL[[...norm(c.name)].reduce((a,x)=>a+x.charCodeAt(),0)%COL.length]}" aria-hidden="true"><use href="#car"/></svg>`;
+const note=t=>{$('note').textContent=t||'';$('note').hidden=!t};
+const isDup=c=>c.qty>1||own().some(o=>o.id!==c.id&&norm(o.name)===norm(c.name));
+
+const open_=()=>new Promise((r,j)=>{const q=indexedDB.open('hwgarage',1);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('cars',{keyPath:'id'});d.createObjectStore('photos');d.createObjectStore('history',{keyPath:'date'});d.createObjectStore('meta')};q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+const tx=(st,mode,f)=>new Promise((r,j)=>{const t=idb.transaction(st,mode),o=t.objectStore(st),q=f(o);t.oncomplete=()=>r(q?.result);t.onerror=t.onabort=()=>j(t.error)});
+const all=st=>tx(st,'readonly',o=>o.getAll());
+
+function head(){const l=own(),t=sum(l,'value'),n=count(l);$('total').textContent=eur(t);
+ const p=hist.filter(h=>h.date<today()).pop(),d=p?Math.round((t-p.total)*100)/100:0;
+ $('sub').textContent=n+(n>1?' voitures':' voiture')+(d?` · ${d>0?'+':'−'}${eur(Math.abs(d))} depuis le ${day(p.date)}`:'')}
+function list(){const hunt=view==='hunt',base=cars.filter(c=>c.status===(hunt?'hunt':'own'));
+ $('listTitle').textContent=hunt?'À chasser':'Mes voitures';$('tools').hidden=!base.length;
+ const bs=[...new Set(base.map(c=>c.brand).filter(Boolean))].sort(),b=bs.includes($('fBrand').value)?$('fBrand').value:'';
+ $('fBrand').innerHTML='<option value="">Marques</option>'+bs.map(x=>`<option>${esc(x)}</option>`).join('');$('fBrand').value=b;
+ const q=norm($('q').value).split(' '),tg=$('fTag').value,s=$('sort').value;
+ const l=base.filter(c=>{const h=norm([c.name,c.brand,c.series,c.year,c.color,c.tag,c.memo].join(' '));return q.every(w=>h.includes(w))&&(!b||c.brand===b)&&(!tg||(tg==='dup'?isDup(c):c.tag===tg))})
+ .sort((x,y)=>s==='name'?x.name.localeCompare(y.name,'fr'):s==='value'?y.value-x.value:s==='year'?(y.year||0)-(x.year||0):y.created-x.created);
+ $('grid').innerHTML=l.map(c=>`<button class="car" data-id="${esc(c.id)}"><span class="pic">${pic(c)}</span>${c.tag?`<span class="tag ${c.tag}">${c.tag}</span>`:''}${c.qty>1?`<span class="tag qty">×${c.qty}</span>`:''}<div><b>${esc(c.name)}</b><small>${esc([c.series||c.brand,c.year].filter(Boolean).join(' · '))}</small>${c.value?`<strong>${eur(c.value)}</strong>`:''}</div></button>`).join('')
+ ||`<div class="empty" style="grid-column:1/-1"><svg viewBox="0 0 250 100" aria-hidden="true"><use href="#car"/></svg><p>${!ready?'Ouverture du garage…':base.length?'Aucune voiture ne correspond à ta recherche.':hunt?'Ajoute ici les voitures que tu cherches en magasin.':'Ton garage est vide. Ajoute ta première voiture, ou remets une sauvegarde dans « Sauver ».'}</p>${ready&&!base.length?'<button class="main" data-add>Ajouter une voiture</button>':''}</div>`}
+function value(){const l=own(),v=sum(l,'value'),paidL=l.filter(c=>c.paid&&c.value),g=sum(paidL,'value')-sum(paidL,'paid'),n=count(l);
+ $('figs').innerHTML=[[eur(v),'valeur totale'],[eur(sum(l,'paid')),'prix payé'],[(g<0?'−':'+')+eur(Math.abs(g)),'gain, si les deux prix sont notés'],[eur(n?v/n:0),'valeur moyenne']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
+ const t=l.filter(c=>c.value).sort((a,b)=>b.value-a.value).slice(0,5);
+ $('top').innerHTML=t.map(c=>`<div class="row"><span>${esc(c.name)}</span><b>${eur(c.value)}</b><i style="width:${c.value/t[0].value*100}%"></i></div>`).join('')||'<p class="soft">Note la valeur de tes voitures pour voir le classement.</p>';
+ const m={};for(const c of l)m[c.brand||'Sans marque']=(m[c.brand||'Sans marque']||0)+c.qty;const e=Object.entries(m).sort((a,b)=>b[1]-a[1]);
+ $('brands').innerHTML=e.map(x=>`<div class="row"><span>${esc(x[0])}</span><b>${x[1]}</b><i style="width:${x[1]/e[0][1]*100}%"></i></div>`).join('')||'<p class="soft">Aucune voiture pour le moment.</p>';chart()}
+function chart(){const s=$('chart'),h=hist.slice(-60),ok=h.length>1;s.style.display=ok?'':'none';$('chartNote').style.marginBottom=ok?'':'24px';
+ $('chartNote').textContent=ok?'La valeur est notée chaque jour où tu changes quelque chose.':'La courbe apparaîtra après deux jours différents avec des changements.';if(!ok||!s.clientWidth)return;
+ const W=s.clientWidth,H=190,max=Math.max(...h.map(x=>x.total))*1.1||1,X=i=>10+i/(h.length-1)*(W-20),Y=v=>H-30-v/max*(H-60),p=h.map((x,i)=>X(i)+' '+Y(x.total)).join('L'),z=h[h.length-1];
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=`<path d="M${p}L${X(h.length-1)} ${H-30}L10 ${H-30}z" fill="var(--red)" opacity=".16"/><path d="M${p}" fill="none" stroke="var(--red)" stroke-width="4" stroke-linejoin="round"/><circle cx="${X(h.length-1)}" cy="${Y(z.total)}" r="6" fill="var(--red)"/><g fill="var(--ink)" font-size="14"><text x="10" y="${H-8}">${day(h[0].date)}</text><text x="${W-10}" y="${H-8}" text-anchor="end">${day(z.date)}</text><text x="${W-10}" y="${Math.max(16,Y(z.total)-14)}" text-anchor="end" font-weight="700">${eur(z.total)}</text></g>`}
+function draw(){head();if(view==='own'||view==='hunt')list();if(view==='value')value()}
+const ro=new ResizeObserver(()=>{if(view==='value')chart()});ro.observe($('chart'));
+function go(v){view=v;$('v-cars').hidden=v!=='own'&&v!=='hunt';$('v-value').hidden=v!=='value';$('v-save').hidden=v!=='save';
+ document.querySelectorAll('nav [data-v]').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));draw();scrollTo(0,0)}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){$('q').value='';$('fTag').value='';note('');go(b.dataset.v)}};
+$('q').oninput=$('fBrand').onchange=$('fTag').onchange=$('sort').onchange=list;
+$('grid').onclick=e=>{const c=e.target.closest('[data-id]');if(c)open(cars.find(x=>x.id===c.dataset.id));else if(e.target.closest('[data-add]'))open()};
+$('add').onclick=()=>open();
+
+function toast(t,undo,end){clearTimeout(tt);toast.end?.();toast.end=end;$('toast').firstElementChild.textContent=t;const b=$('toast').lastElementChild;b.hidden=!undo;$('toast').hidden=false;
+ const stop=()=>{$('toast').hidden=true;const f=toast.end;toast.end=null;return f};tt=setTimeout(()=>stop()?.(),undo?9000:3500);b.onclick=()=>{clearTimeout(tt);stop();undo()}}
+const F=['name','brand','series','year','tag','color','value','paid','qty','memo'],form=$('form');
+const why=e=>e?.name==='QuotaExceededError'?'Le téléphone n’a plus assez de place. Supprime quelques photos.':'Ça n’a pas marché. Réessaie.';
+function open(c){cur=c||null;blob=null;dirty=false;const d=c||{status:view==='hunt'?'hunt':'own',qty:1,brand:'Hot Wheels'};
+ for(const k of F)$(k).value=(k==='value'||k==='paid')?(d[k]?String(d[k]).replace('.',','):''):d[k]??'';form.elements.status.value=d.status;
+ $('dt').textContent=c?'Modifier la voiture':'Nouvelle voiture';$('big').innerHTML=pic(c||{name:''});$('del').hidden=!c;
+ for(const i of['leave','err'])$(i).hidden=true;$('ok').disabled=false;hints();$('dlg').showModal();$('dlg').scrollTop=0}
+function hints(){const n=norm($('name').value),o=n&&cars.filter(c=>c.id!==cur?.id&&norm(c.name)===n),m=o&&o.find(c=>c.status==='own'),w=o&&o.find(c=>c.status==='hunt'),x=m||w;$('dup').hidden=!x;
+ if(x){const det=[x.series,x.year].filter(Boolean).join(', ');$('dup').firstElementChild.textContent=m?`Attention, tu as déjà cette voiture${det?' ('+det+')':''}, en ${x.qty} exemplaire${x.qty>1?'s':''}.`:'Cette voiture est dans ta liste à chasser !';$('plus').textContent=m?'J’en ai un de plus':'Je l’ai trouvée';$('plus').hidden=!!cur;$('plus').dataset.id=x.id}
+ const q=[$('brand').value,$('name').value,$('tag').value==='STH'?'super treasure hunt':$('tag').value==='TH'?'treasure hunt':$('tag').value,$('year').value].join(' ').trim();$('ebay').hidden=!n;$('ebay').href='https://www.ebay.fr/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw='+encodeURIComponent(q)}
+form.oninput=e=>{if(e.target.type==='file')return;dirty=true;hints()};
+const shut=()=>$('dlg').close();
+function tryClose(){if(dirty){$('leave').hidden=false;$('dlg').scrollTop=0;$('leaveYes').focus()}else shut()}
+$('close').onclick=tryClose;$('leaveYes').onclick=shut;$('dlg').addEventListener('cancel',e=>{if(e.target===$('dlg')&&dirty){e.preventDefault();tryClose()}});
+
+async function shrink(f){const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1000/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(x=>x?r(x):j(),'image/jpeg',.83))}
+$('cam').onchange=$('gal').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('err').hidden=true;try{blob=await shrink(f)}catch{fail('Cette image ne s’ouvre pas. Essaie avec une autre photo.');return}
+ dirty=true;const u=URL.createObjectURL(blob),im=new Image;im.alt='Photo de la voiture';im.onload=()=>URL.revokeObjectURL(u);im.src=u;$('big').replaceChildren(im)};
+const fail=t=>{$('err').textContent=t;$('err').hidden=false;$('err').scrollIntoView({block:'center'})};
+
+const body=c=>{const{id,...b}=c;return clean(b)};
+async function put(id,c){const b={id,...clean(c)};await tx('cars','readwrite',o=>o.put(b));cars=cars.filter(x=>x.id!==id).concat(b);draw();log()}
+async function addPhoto(b){const id='p'+uid();await tx('photos','readwrite',o=>o.put(b,id));urls[id]=URL.createObjectURL(b);return id}
+let lt;function log(){clearTimeout(lt);lt=setTimeout(async()=>{const l=own(),h={date:today(),total:Math.round(sum(l,'value')*100)/100,count:count(l)},o=hist.find(x=>x.date===h.date);if(o&&o.total===h.total&&o.count===h.count)return;try{await tx('history','readwrite',s=>s.put(h));hist=hist.filter(x=>x.date!==h.date).concat(h).sort((a,b)=>a.date<b.date?-1:1);draw()}catch{}},800)}
+const dropPhoto=async p=>{if(!p||cars.some(c=>c.photo===p))return;try{await tx('photos','readwrite',o=>o.delete(p))}catch{}if(urls[p]){URL.revokeObjectURL(urls[p]);delete urls[p]}};
+form.onsubmit=async e=>{e.preventDefault();$('err').hidden=true;if(!$('name').value.trim()){fail('Écris d’abord le nom de la voiture.');$('name').focus();return}if(!idb){fail('Le garage ne s’ouvre pas sur ce téléphone.');return}
+ const c=clean({...cur,...Object.fromEntries(F.map(k=>[k,$(k).value])),status:form.elements.status.value}),old=cur?.photo,b=$('ok');if(!cur)c.created=Date.now();b.disabled=true;b.textContent='Enregistrement…';
+ try{if(blob)c.photo=await addPhoto(blob);const id=cur?.id||uid();await put(id,c);if(blob&&old)dropPhoto(old);shut();if(view!=='value')go(c.status);toast(c.status==='hunt'?'Ajoutée à ta liste à chasser':'Rangée dans ton garage')}
+ catch(x){fail(why(x))}finally{b.disabled=false;b.textContent='Enregistrer'}};
+$('plus').onclick=async()=>{const c=cars.find(x=>x.id===$('plus').dataset.id);if(!c)return;$('plus').disabled=true;try{const n=body(c);if(c.status==='own')n.qty++;else n.status='own';await put(c.id,n);shut();go('own');toast(c.status==='own'?`${c.name} : ${n.qty} exemplaires`:'Bravo, elle est dans ton garage !')}catch(x){fail(why(x))}finally{$('plus').disabled=false}};
+$('del').onclick=async()=>{const c=cur;$('del').disabled=true;try{await tx('cars','readwrite',o=>o.delete(c.id));cars=cars.filter(x=>x.id!==c.id);shut();draw();log();toast('Voiture supprimée',()=>put(c.id,body(c)).catch(x=>note(why(x))),()=>dropPhoto(c.photo))}catch(x){fail(why(x))}finally{$('del').disabled=false}};
+
+const b64=b=>new Promise((r,j)=>{const f=new FileReader;f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(b)});
+function dl(name,data,type){const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function lastB(){try{const t=localStorage.getItem('hwg-backup');$('lastB').textContent=t?'Dernière sauvegarde : '+new Date(+t).toLocaleDateString('fr-BE',{day:'numeric',month:'long',year:'numeric'}):'Tu n’as encore jamais téléchargé de sauvegarde.'}catch{}}
+$('bkp').onclick=async e=>{const btn=e.target;btn.disabled=true;btn.textContent='Préparation…';note('');try{const out=[];for(const c of cars){const o={...c};if(c.photo){const p=await tx('photos','readonly',s=>s.get(c.photo));if(p)o.photoData=await b64(p)}out.push(o)}
+ dl(`hwgarage-${today()}.json`,JSON.stringify({app:'boune-garage',version:1,cars:out,history:hist}),'application/json');try{localStorage.setItem('hwg-backup',Date.now())}catch{}lastB()}catch{note('La sauvegarde n’a pas pu être préparée. Réessaie.')}finally{btn.disabled=false;btn.textContent='Télécharger une sauvegarde'}};
+$('csv').onclick=()=>{const q=v=>'"'+String(v).replace(/^([=+@-])/,"'$1").replace(/"/g,'""')+'"';dl(`hwgarage-${today()}.csv`,'\ufeff'+[['Nom','Marque','Série','Année','Rareté','Couleur','Valeur','Prix payé','Exemplaires','Liste','Remarque'],...cars.map(c=>[c.name,c.brand,c.series,c.year,c.tag,c.color,String(c.value).replace('.',','),String(c.paid).replace('.',','),c.qty,c.status==='own'?'Garage':'À chasser',c.memo])].map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')};
+document.querySelector('label[for=rest]').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('rest').click()}};
+$('rest').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text());if(j.app!=='boune-garage'||!Array.isArray(j.cars))throw 0}catch{note('Ce fichier n’est pas une sauvegarde de HWGarage.');return}
+ if(!idb){note('Le garage ne s’ouvre pas sur ce téléphone.');return}let n=0;
+ try{for(const r of j.cars){const c=clean(r);if(!c.name)continue;const id=/^[\w-]{1,100}$/.test(r.id)?r.id:uid(),ex=cars.find(x=>x.id===id);
+   c.photo=ex?.photo||'';const m=/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(r.photoData||'');if(m&&!ex?.photo)c.photo=await addPhoto(new Blob([Uint8Array.from(atob(m[2]),x=>x.charCodeAt())],{type:m[1]}));
+   await put(id,c);note(`Remise en place… ${++n} sur ${j.cars.length}`)}
+  for(const h of Array.isArray(j.history)?j.history:[])if(/^\d{4}-\d\d-\d\d$/.test(h.date)&&!hist.some(x=>x.date===h.date)){const v={date:h.date,total:num(h.total),count:parseInt(h.count)||0};await tx('history','readwrite',s=>s.put(v));hist.push(v)}
+  hist.sort((a,b)=>a.date<b.date?-1:1);draw();note(`C’est fait : ${n} voiture(s) remise(s) en place.`)}catch(x){note(`Arrêt après ${n} voiture(s). `+why(x))}};
+
+let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('inst').hidden=false});
+addEventListener('appinstalled',()=>{$('inst').hidden=true;$('instMsg').textContent='C’est installé ! Cherche l’icône HWGarage sur ton écran d’accueil.';$('instMsg').hidden=false});
+$('inst').onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice.catch(()=>0);ip=null;$('inst').hidden=true};
+if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone){$('instMsg').textContent='Pour l’installer sur iPhone : touche le bouton Partager de Safari, puis « Sur l’écran d’accueil ».';$('instMsg').hidden=false}
+
+list();lastB();
+(async()=>{try{idb=await open_();const[cs,ps,hs]=await Promise.all([all('cars'),tx('photos','readonly',o=>o.getAllKeys()),all('history')]);
+ for(const k of ps){const b=await tx('photos','readonly',o=>o.get(k));if(b)urls[k]=URL.createObjectURL(b)}
+ cars=cs.map(c=>({id:c.id,...clean(c)}));hist=hs.sort((a,b)=>a.date<b.date?-1:1);ready=true;draw();navigator.storage?.persist?.().catch(()=>{})}
+ catch{ready=true;note('Le garage ne s’ouvre pas. Vérifie que ton navigateur n’est pas en navigation privée.');draw()}})();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}</script></body></html>
