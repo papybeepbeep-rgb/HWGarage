@@ -90,17 +90,19 @@ nav #add{width:64px;height:64px;border-radius:50%;background:var(--sun);color:#2
 dialog{border:0;padding:0;margin:0 auto;width:100%;max-width:640px;height:100%;max-height:100%;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
 .bar{position:sticky;top:0;z-index:2;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px}.bar h2{font-size:21px}.bar button{background:none;color:#fff}
 form{padding:16px 16px 40px;display:grid;gap:14px}label.f{display:grid;gap:4px;font-weight:500}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#big{border-radius:16px;color:var(--red)}.say{background:var(--warn);border-radius:12px;padding:12px 14px}.say button,.say .btn{margin-top:10px;width:100%;background:var(--sun);color:#221417}
+#big{border-radius:16px;color:var(--red)}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips button{background:var(--sun);color:#221417;font-size:19px;letter-spacing:.04em}#scanMsg{margin-top:8px}.say{background:var(--warn);border-radius:12px;padding:12px 14px}.say button,.say .btn{margin-top:10px;width:100%;background:var(--sun);color:#221417}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:12px;padding:4px}.seg label{display:grid;place-items:center;min-height:46px;border-radius:9px;font-weight:700;cursor:pointer}.seg input{position:absolute;opacity:0;width:1px;min-height:0;height:1px}.seg label:has(:checked){background:var(--red);color:#fff}.seg label:has(:focus-visible){outline:3px solid var(--sun)}
 </style>
 <dialog id="dlg" aria-labelledby="dt"><div class="bar"><h2 id="dt">Nouvelle voiture</h2><button id="close" type="button">Fermer</button></div>
 <form id="form" autocomplete="off" novalidate>
 <div class="say" id="leave" hidden>Tu n’as pas enregistré tes changements.<button type="button" id="leaveYes">Quitter sans enregistrer</button></div>
 <div class="pic" id="big"></div>
+<div id="scanBox"><label class="btn sun" for="scanIn" style="width:100%">Scanner le numéro de la carte</label><input id="scanIn" type="file" accept="image/*" capture="environment" hidden><p id="scanMsg" class="soft" role="status" hidden></p><div id="scanPick" class="chips" hidden></div></div>
 <div class="two" id="photoBtns"><label class="btn" for="cam">Prendre une photo</label><label class="btn" for="gal">Choisir une image</label></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden><input id="gal" type="file" accept="image/*" hidden>
 <div class="seg"><label><input type="radio" name="status" value="own">Je l’ai</label><label><input type="radio" name="status" value="hunt">Je la cherche</label></div>
 <label class="f">Nom de la voiture<input id="name" name="name" maxlength="120" placeholder="Ex. Land Rover Defender 90"></label>
+<label class="f">Toy # (numéro en haut au dos de la carte)<input id="toy" name="toy" maxlength="12" autocapitalize="characters" placeholder="Ex. JKY62"></label>
 <div class="say" id="dup" hidden><span></span><button type="button" id="plus">J’en ai un de plus</button></div>
 <div class="two"><label class="f">Marque<input id="brand" name="brand" list="bl" maxlength="60"></label><label class="f">Année<input id="year" name="year" inputmode="numeric" maxlength="4"></label></div>
 <datalist id="bl"><option>Hot Wheels<option>Matchbox<option>Majorette<option>Mini GT<option>Tomica<option>Greenlight<option>Siku<option>Bburago<option>Maisto</datalist>
@@ -109,6 +111,7 @@ form{padding:16px 16px 40px;display:grid;gap:14px}label.f{display:grid;gap:4px;f
 <div class="two"><label class="f">Valeur (€)<input id="value" name="value" inputmode="decimal" placeholder="0,00"></label><label class="f">Prix payé (€)<input id="paid" name="paid" inputmode="decimal" placeholder="0,00"></label></div>
 <p class="soft" style="font-size:15px;margin-top:-6px">Prix pour un seul exemplaire.</p>
 <a class="btn" id="ebay" target="_blank" rel="noopener" hidden>Voir les prix vendus sur eBay</a>
+<a class="btn" id="ww" target="_blank" rel="noopener" hidden>Voir la fiche sur Wheel Wonderland</a>
 <label class="f">Nombre d’exemplaires<input id="qty" name="qty" inputmode="numeric" maxlength="3"></label>
 <label class="f">Remarque<textarea id="memo" name="memo" rows="2" maxlength="600"></textarea></label>
 <p id="err" class="say" role="alert" hidden></p>
@@ -125,7 +128,8 @@ const num=s=>{const n=parseFloat(String(s??'').replace(/[\s€]/g,'').replace(',
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const day=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString('fr-BE',{day:'numeric',month:'short'})};
 const text=(v,n)=>String(v??'').trim().slice(0,n);
-const clean=c=>({name:text(c.name,120),brand:text(c.brand,60),series:text(c.series,120),year:/^\d{4}$/.test(c.year)?String(c.year):'',tag:TAGS.includes(c.tag)?c.tag:'',color:text(c.color,40),value:num(c.value),paid:num(c.paid),qty:Math.min(999,Math.max(1,parseInt(c.qty)||1)),memo:text(c.memo,600),status:c.status==='hunt'?'hunt':'own',photo:/^[\w.~:@+-]+$/.test(c.photo||'')?c.photo:'',created:Number(c.created)||Date.now()});
+const toyOf=c=>{const t=String(c.toy||(String(c.memo||'').match(/Toy #\s*([A-Z]{3}\d{2})/i)||[])[1]||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');return t.length>=3?t.slice(0,12):''};
+const clean=c=>({name:text(c.name,120),toy:toyOf(c),brand:text(c.brand,60),series:text(c.series,120),year:/^\d{4}$/.test(c.year)?String(c.year):'',tag:TAGS.includes(c.tag)?c.tag:'',color:text(c.color,40),value:num(c.value),paid:num(c.paid),qty:Math.min(999,Math.max(1,parseInt(c.qty)||1)),memo:text(c.memo,600),status:c.status==='hunt'?'hunt':'own',photo:/^[\w.~:@+-]+$/.test(c.photo||'')?c.photo:'',created:Number(c.created)||Date.now()});
 const own=()=>cars.filter(c=>c.status==='own'),sum=(l,k)=>l.reduce((a,c)=>a+c[k]*c.qty,0),count=l=>l.reduce((a,c)=>a+c.qty,0);
 const pic=c=>c.photo&&urls[c.photo]?`<img loading="lazy" alt="" src="${urls[c.photo]}">`:`<svg viewBox="0 0 250 100" style="color:${COL[[...norm(c.name)].reduce((a,x)=>a+x.charCodeAt(),0)%COL.length]}" aria-hidden="true"><use href="#car"/></svg>`;
 const note=t=>{$('note').textContent=t||'';$('note').hidden=!t};
@@ -143,9 +147,9 @@ function list(){const hunt=view==='hunt',base=cars.filter(c=>c.status===(hunt?'h
  const bs=[...new Set(base.map(c=>c.brand).filter(Boolean))].sort(),b=bs.includes($('fBrand').value)?$('fBrand').value:'';
  $('fBrand').innerHTML='<option value="">Marques</option>'+bs.map(x=>`<option>${esc(x)}</option>`).join('');$('fBrand').value=b;
  const q=norm($('q').value).split(' '),tg=$('fTag').value,s=$('sort').value;
- const l=base.filter(c=>{const h=norm([c.name,c.brand,c.series,c.year,c.color,c.tag,c.memo].join(' '));return q.every(w=>h.includes(w))&&(!b||c.brand===b)&&(!tg||(tg==='dup'?isDup(c):c.tag===tg))})
+ const l=base.filter(c=>{const h=norm([c.name,c.toy,c.brand,c.series,c.year,c.color,c.tag,c.memo].join(' '));return q.every(w=>h.includes(w))&&(!b||c.brand===b)&&(!tg||(tg==='dup'?isDup(c):c.tag===tg))})
  .sort((x,y)=>s==='name'?x.name.localeCompare(y.name,'fr'):s==='value'?y.value-x.value:s==='year'?(y.year||0)-(x.year||0):y.created-x.created);
- $('grid').innerHTML=l.map(c=>`<button class="car" data-id="${esc(c.id)}"><span class="pic">${pic(c)}</span>${c.tag?`<span class="tag ${c.tag}">${c.tag}</span>`:''}${c.qty>1?`<span class="tag qty">×${c.qty}</span>`:''}<div><b>${esc(c.name)}</b><small>${esc([c.series||c.brand,c.year].filter(Boolean).join(' · '))}</small>${c.value?`<strong>${eur(c.value)}</strong>`:''}</div></button>`).join('')
+ $('grid').innerHTML=l.map(c=>`<button class="car" data-id="${esc(c.id)}"><span class="pic">${pic(c)}</span>${c.tag?`<span class="tag ${c.tag}">${c.tag}</span>`:''}${c.qty>1?`<span class="tag qty">×${c.qty}</span>`:''}<div><b>${esc(c.name)}</b><small>${esc([c.series||c.brand,c.year,c.toy].filter(Boolean).join(' · '))}</small>${c.value?`<strong>${eur(c.value)}</strong>`:''}</div></button>`).join('')
  ||`<div class="empty" style="grid-column:1/-1"><svg viewBox="0 0 250 100" aria-hidden="true"><use href="#car"/></svg><p>${!ready?'Ouverture du garage…':base.length?'Aucune voiture ne correspond à ta recherche.':hunt?'Ajoute ici les voitures que tu cherches en magasin.':'Ton garage est vide. Ajoute ta première voiture, ou remets une sauvegarde dans « Sauver ».'}</p>${ready&&!base.length?'<button class="main" data-add>Ajouter une voiture</button>':''}</div>`}
 function value(){const l=own(),v=sum(l,'value'),paidL=l.filter(c=>c.paid&&c.value),g=sum(paidL,'value')-sum(paidL,'paid'),n=count(l);
  $('figs').innerHTML=[[eur(v),'valeur totale'],[eur(sum(l,'paid')),'prix payé'],[(g<0?'−':'+')+eur(Math.abs(g)),'gain, si les deux prix sont notés'],[eur(n?v/n:0),'valeur moyenne']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
@@ -168,15 +172,15 @@ $('add').onclick=()=>open();
 
 function toast(t,undo,end){clearTimeout(tt);toast.end?.();toast.end=end;$('toast').firstElementChild.textContent=t;const b=$('toast').lastElementChild;b.hidden=!undo;$('toast').hidden=false;
  const stop=()=>{$('toast').hidden=true;const f=toast.end;toast.end=null;return f};tt=setTimeout(()=>stop()?.(),undo?9000:3500);b.onclick=()=>{clearTimeout(tt);stop();undo()}}
-const F=['name','brand','series','year','tag','color','value','paid','qty','memo'],form=$('form');
+const F=['name','toy','brand','series','year','tag','color','value','paid','qty','memo'],form=$('form');
 const why=e=>e?.name==='QuotaExceededError'?'Le téléphone n’a plus assez de place. Supprime quelques photos.':'Ça n’a pas marché. Réessaie.';
 function open(c){cur=c||null;blob=null;dirty=false;const d=c||{status:view==='hunt'?'hunt':'own',qty:1,brand:'Hot Wheels'};
  for(const k of F)$(k).value=(k==='value'||k==='paid')?(d[k]?String(d[k]).replace('.',','):''):d[k]??'';form.elements.status.value=d.status;
  $('dt').textContent=c?'Modifier la voiture':'Nouvelle voiture';$('big').innerHTML=pic(c||{name:''});$('del').hidden=!c;
- for(const i of['leave','err'])$(i).hidden=true;$('ok').disabled=false;hints();$('dlg').showModal();$('dlg').scrollTop=0}
-function hints(){const n=norm($('name').value),o=n&&cars.filter(c=>c.id!==cur?.id&&norm(c.name)===n),m=o&&o.find(c=>c.status==='own'),w=o&&o.find(c=>c.status==='hunt'),x=m||w;$('dup').hidden=!x;
+ for(const i of['leave','err','scanMsg','scanPick'])$(i).hidden=true;$('ok').disabled=false;hints();$('dlg').showModal();$('dlg').scrollTop=0}
+function hints(){const n=norm($('name').value),ty=toyOf({toy:$('toy').value}),o=(n||ty)&&cars.filter(c=>c.id!==cur?.id&&((n&&norm(c.name)===n)||(ty&&c.toy===ty))),m=o&&o.find(c=>c.status==='own'),w=o&&o.find(c=>c.status==='hunt'),x=m||w;$('dup').hidden=!x;
  if(x){const det=[x.series,x.year].filter(Boolean).join(', ');$('dup').firstElementChild.textContent=m?`Attention, tu as déjà cette voiture${det?' ('+det+')':''}, en ${x.qty} exemplaire${x.qty>1?'s':''}.`:'Cette voiture est dans ta liste à chasser !';$('plus').textContent=m?'J’en ai un de plus':'Je l’ai trouvée';$('plus').hidden=!!cur;$('plus').dataset.id=x.id}
- const q=[$('brand').value,$('name').value,$('tag').value==='STH'?'super treasure hunt':$('tag').value==='TH'?'treasure hunt':$('tag').value,$('year').value].join(' ').trim();$('ebay').hidden=!n;$('ebay').href='https://www.ebay.fr/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw='+encodeURIComponent(q)}
+ const q=[$('brand').value,$('name').value,$('tag').value==='STH'?'super treasure hunt':$('tag').value==='TH'?'treasure hunt':$('tag').value,$('year').value].join(' ').trim();$('ebay').hidden=!n;$('ww').hidden=!(n||ty);$('ww').href='https://www.wheelwonderland.com/fr/search/?q='+encodeURIComponent(ty||$('name').value.trim());$('ebay').href='https://www.ebay.fr/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw='+encodeURIComponent(q)}
 form.oninput=e=>{if(e.target.type==='file')return;dirty=true;hints()};
 const shut=()=>$('dlg').close();
 function tryClose(){if(dirty){$('leave').hidden=false;$('dlg').scrollTop=0;$('leaveYes').focus()}else shut()}
@@ -185,6 +189,26 @@ $('close').onclick=tryClose;$('leaveYes').onclick=shut;$('dlg').addEventListener
 async function shrink(f){const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1000/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(x=>x?r(x):j(),'image/jpeg',.83))}
 $('cam').onchange=$('gal').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('err').hidden=true;try{blob=await shrink(f)}catch{fail('Cette image ne s’ouvre pas. Essaie avec une autre photo.');return}
  dirty=true;const u=URL.createObjectURL(blob),im=new Image;im.alt='Photo de la voiture';im.onload=()=>URL.revokeObjectURL(u);im.src=u;$('big').replaceChildren(im)};
+
+const scanSay=t=>{$('scanMsg').textContent=t;$('scanMsg').hidden=!t};
+function setToy(t){$('toy').value=t;dirty=true;hints();$('scanPick').hidden=true}
+const FIX_L={'0':'O','1':'I','2':'Z','5':'S','8':'B','6':'G'},FIX_D={O:'0',D:'0',Q:'0',I:'1',L:'1',Z:'2',S:'5',B:'8',G:'6',T:'7'},ALT={S:['J'],J:['S'],I:['L','J'],L:['I'],O:['D','Q'],D:['O'],H:['N'],N:['H'],M:['N'],V:['Y'],Y:['V']};
+function codes(txt){const out=[],t=txt.toUpperCase();for(const m of t.matchAll(/([A-Z0-9]{3})\s?([A-Z0-9]{2})\s?[-–:.]\s?[A-Z0-9]{2,5}/g)){const c=[...m[1]].map(x=>FIX_L[x]||x).join('')+[...m[2]].map(x=>FIX_D[x]||x).join('');if(/^[A-Z]{3}\d{2}$/.test(c))out.push(c)}
+ if(!out.length)for(const m of t.matchAll(/\b([A-Z]{3})(\d{2})\b/g))out.push(m[1]+m[2]);return[...new Set(out)]}
+const variants=c=>{const v=new Set([c]);[...c.slice(0,3)].forEach((x,i)=>(ALT[x]||[]).forEach(y=>v.add(c.slice(0,i)+y+c.slice(i+1))));return[...v]};
+let tess;const loadT=()=>tess||(tess=new Promise((r,j)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>r(window.Tesseract);sc.onerror=()=>{tess=null;j()};document.head.append(sc)}));
+async function prep(f){const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,2000/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.6)';x.drawImage(b,0,0,c.width,c.height);return c}
+$('scanIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const lbl=document.querySelector('label[for=scanIn]');lbl.style.pointerEvents='none';lbl.style.opacity=.6;$('scanPick').hidden=true;
+ try{if(!navigator.onLine&&!tess)throw'off';scanSay('Préparation de la lecture… (la première fois, ça peut prendre un moment)');const T=await loadT(),img=await prep(f);
+  const r=await T.recognize(img,'eng',{logger:m=>{if(m.status==='recognizing text')scanSay('Lecture du numéro… '+Math.round(m.progress*100)+' %')}});
+  const found=codes(r.data.text);if(!found.length){scanSay('Je ne trouve pas le numéro. Photographie de plus près le haut de la carte, avec de la lumière, ou tape-le.');return}
+  const opts=[...new Set(found.flatMap(variants))].slice(0,6),known=opts.find(c=>cars.some(x=>x.toy===c&&x.id!==cur?.id));
+  if(known){setToy(known);scanSay(`Numéro ${known} : tu l’as déjà !`);return}
+  if(opts.length===1){setToy(opts[0]);scanSay(`Numéro ${opts[0]} trouvé. Touche « Voir la fiche sur Wheel Wonderland » pour retrouver la voiture.`);return}
+  $('scanPick').innerHTML=opts.map(c=>`<button type="button" data-t="${c}">${c}</button>`).join('');$('scanPick').hidden=false;scanSay('Le téléphone hésite entre plusieurs lettres. Touche le numéro qui est sur ta carte :')}
+ catch(x){scanSay(x==='off'?'Il faut Internet la première fois pour lire les numéros. Tu peux aussi le taper.':'La lecture n’a pas marché. Réessaie, ou tape le numéro.')}
+ finally{lbl.style.pointerEvents='';lbl.style.opacity=''}};
+$('scanPick').onclick=e=>{const b=e.target.closest('[data-t]');if(b){setToy(b.dataset.t);scanSay(`Numéro ${b.dataset.t} noté. Touche « Voir la fiche sur Wheel Wonderland » pour retrouver la voiture.`)}};
 const fail=t=>{$('err').textContent=t;$('err').hidden=false;$('err').scrollIntoView({block:'center'})};
 
 const body=c=>{const{id,...b}=c;return clean(b)};
@@ -204,7 +228,7 @@ function dl(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}))
 function lastB(){try{const t=localStorage.getItem('hwg-backup');$('lastB').textContent=t?'Dernière sauvegarde : '+new Date(+t).toLocaleDateString('fr-BE',{day:'numeric',month:'long',year:'numeric'}):'Tu n’as encore jamais téléchargé de sauvegarde.'}catch{}}
 $('bkp').onclick=async e=>{const btn=e.target;btn.disabled=true;btn.textContent='Préparation…';note('');try{const out=[];for(const c of cars){const o={...c};if(c.photo){const p=await tx('photos','readonly',s=>s.get(c.photo));if(p)o.photoData=await b64(p)}out.push(o)}
  dl(`hwgarage-${today()}.json`,JSON.stringify({app:'boune-garage',version:1,cars:out,history:hist}),'application/json');try{localStorage.setItem('hwg-backup',Date.now())}catch{}lastB()}catch{note('La sauvegarde n’a pas pu être préparée. Réessaie.')}finally{btn.disabled=false;btn.textContent='Télécharger une sauvegarde'}};
-$('csv').onclick=()=>{const q=v=>'"'+String(v).replace(/^([=+@-])/,"'$1").replace(/"/g,'""')+'"';dl(`hwgarage-${today()}.csv`,'\ufeff'+[['Nom','Marque','Série','Année','Rareté','Couleur','Valeur','Prix payé','Exemplaires','Liste','Remarque'],...cars.map(c=>[c.name,c.brand,c.series,c.year,c.tag,c.color,String(c.value).replace('.',','),String(c.paid).replace('.',','),c.qty,c.status==='own'?'Garage':'À chasser',c.memo])].map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')};
+$('csv').onclick=()=>{const q=v=>'"'+String(v).replace(/^([=+@-])/,"'$1").replace(/"/g,'""')+'"';dl(`hwgarage-${today()}.csv`,'\ufeff'+[['Nom','Toy #','Marque','Série','Année','Rareté','Couleur','Valeur','Prix payé','Exemplaires','Liste','Remarque'],...cars.map(c=>[c.name,c.toy,c.brand,c.series,c.year,c.tag,c.color,String(c.value).replace('.',','),String(c.paid).replace('.',','),c.qty,c.status==='own'?'Garage':'À chasser',c.memo])].map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')};
 document.querySelector('label[for=rest]').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('rest').click()}};
 $('rest').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text());if(j.app!=='boune-garage'||!Array.isArray(j.cars))throw 0}catch{note('Ce fichier n’est pas une sauvegarde de HWGarage.');return}
  if(!idb){note('Le garage ne s’ouvre pas sur ce téléphone.');return}let n=0;
