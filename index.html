@@ -189,7 +189,7 @@ form{padding:8px 16px 40px;display:grid;gap:16px}label.f{display:grid;gap:5px;fo
 <div class="two"><label class="f">Rareté<select id="tag" name="tag"><option value="">Normale</option><option value="TH">TH (Treasure Hunt)</option><option value="STH">STH (Super)</option><option>Chase</option><option>Premium</option></select></label><label class="f">Couleur<input id="color" name="color" maxlength="40"></label></div>
 <div class="two"><label class="f">Valeur (€)<input id="value" name="value" inputmode="decimal" placeholder="0,00"></label><label class="f">Prix payé (€)<input id="paid" name="paid" inputmode="decimal" placeholder="0,00"></label></div>
 <p class="soft" style="font-size:14px;margin-top:-8px">Prix pour un seul exemplaire.</p>
-<a class="btn" id="ebay" target="_blank" rel="noopener" hidden>Voir les prix vendus sur eBay</a>
+<a class="btn" id="prices" target="_blank" rel="noopener" hidden>Voir les prix sur Vinted, sans compte</a>
 <a class="btn" id="ww" target="_blank" rel="noopener" hidden>Voir la fiche sur Wheel Wonderland</a>
 <label class="f">Nombre d’exemplaires<input id="qty" name="qty" inputmode="numeric" maxlength="3"></label>
 <label class="f">Remarque<textarea id="memo" name="memo" rows="2" maxlength="600"></textarea></label>
@@ -220,8 +220,10 @@ const note=t=>{$('note').textContent=t||'';$('note').hidden=!t};
 const isDup=c=>c.status==='own'&&(c.qty>1||own().some(o=>o.id!==c.id&&norm(o.name)===norm(c.name)));
 const listNames=()=>[...new Set(cars.flatMap(c=>c.lists))].sort((a,b)=>a.localeCompare(b,'fr'));
 const matches=(c,q)=>{const h=norm([c.name,c.toy,c.brand,c.series,c.year,c.color,c.tag,c.memo].join(' '));return norm(q).split(' ').every(w=>h.includes(w))};
-const wwUrl=q=>'https://www.wheelwonderland.com/fr/search/?q='+encodeURIComponent(q),ebayUrl=q=>'https://www.ebay.fr/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw='+encodeURIComponent(q);
-const ebayQ=c=>[c.brand,c.name,c.tag==='STH'?'super treasure hunt':c.tag==='TH'?'treasure hunt':c.tag,c.year].join(' ').trim();
+const isToy=q=>/^[a-z]{3}\d{2}$/i.test(q);
+const wwUrl=q=>'https://www.wheelwonderland.com/fr/recherche/?q='+encodeURIComponent(q),vintedUrl=q=>'https://www.vinted.fr/catalog?search_text='+encodeURIComponent(q);
+/* Sans l’année ni le toy number : les vendeurs les notent rarement. */
+const priceQ=c=>[c.brand,c.name,c.tag==='STH'?'super treasure hunt':c.tag==='TH'?'treasure hunt':c.tag==='Chase'?'chase':''].filter(Boolean).join(' ').trim();
 
 const open_=()=>new Promise((r,j)=>{const q=indexedDB.open('hwgarage',1);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('cars',{keyPath:'id'});d.createObjectStore('photos');d.createObjectStore('history',{keyPath:'date'});d.createObjectStore('meta')};q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
 const tx=(st,mode,f)=>new Promise((r,j)=>{const t=idb.transaction(st,mode),o=t.objectStore(st),q=f(o);t.oncomplete=()=>r(q?.result);t.onerror=t.onabort=()=>j(t.error)});
@@ -288,7 +290,7 @@ $('plot').onpointerleave=chart;
 /* Découvrir */
 const rail=(title,l,act)=>l.length?`<div class="sech"><h2>${title}</h2>${act?`<button class="text" ${act}>Tout voir</button>`:''}</div><div class="rail">${l.slice(0,12).map(card).join('')}</div>`:'';
 function find(){const q=$('dq').value.trim();$('found').hidden=!q;$('rails').hidden=!!q;
- if(q){const l=cars.filter(c=>matches(c,q)).sort(newest);$('found').innerHTML=`<div class="count"><span class="soft">${l.length?plural(l.length,'fiche')+' chez toi':'Pas encore chez toi'}</span></div><div class="stack" style="margin-bottom:16px"><button class="main" data-act="chase">Ajouter à ma liste à chasser</button><a class="btn" target="_blank" rel="noopener" href="${esc(wwUrl(q))}">Chercher sur Wheel Wonderland</a><a class="btn" target="_blank" rel="noopener" href="${esc(ebayUrl(/hot ?wheels/i.test(q)?q:'Hot Wheels '+q))}">Prix vendus sur eBay</a></div><div class="grid">${l.map(card).join('')}</div>`;return}
+ if(q){const l=cars.filter(c=>matches(c,q)).sort(newest);$('found').innerHTML=`<div class="count"><span class="soft">${l.length?plural(l.length,'fiche')+' chez toi':'Pas encore chez toi'}</span></div><div class="stack" style="margin-bottom:16px"><button class="main" data-act="chase">Ajouter à ma liste à chasser</button><a class="btn" target="_blank" rel="noopener" href="${esc(wwUrl(q))}">Chercher sur Wheel Wonderland</a>${isToy(q)?'':`<a class="btn" target="_blank" rel="noopener" href="${esc(vintedUrl(/hot ?wheels/i.test(q)?q:'Hot Wheels '+q))}">Voir les prix sur Vinted</a>`}</div><div class="grid">${l.map(card).join('')}</div>`;return}
  const o=own();$('rails').innerHTML=(rail('À chasser',hunted().sort(newest),'data-act="scope" data-key="hunt"')+rail('Les plus précieuses',o.filter(c=>c.value).sort(dearest),'data-act="sorted" data-sort="value"')+rail('Derniers ajouts',o.slice().sort(newest),'data-act="sorted" data-sort="new"')+rail('Raretés',o.filter(c=>c.tag).sort(dearest),'data-act="scope" data-key="rare"')+rail('Doublons à échanger',o.filter(isDup).sort(dearest),'data-act="scope" data-key="dup"'))||`<div style="margin-top:20px">${empty('Cherche une voiture par son nom ou son toy number, puis ajoute-la à ta liste à chasser.')}</div>`}
 
 /* Profil */
@@ -302,9 +304,10 @@ const infoOf=c=>[['Année de sortie',c.year],['Marque',c.brand],['Série',c.seri
 function fiche(){const c=byId(shown);if(!c){if($('fiche').open)$('fiche').close();return}const g=gain(c),id=`data-id="${esc(c.id)}"`;
  $('fBody').innerHTML=`<div class="top"><button class="round back" data-act="back" aria-label="Retour">${ico('back')}</button><button class="round" data-act="edit" ${id} aria-label="Modifier la fiche">${ico('edit')}</button>${navigator.share?`<button class="round" data-act="share" ${id} aria-label="Partager">${ico('share')}</button>`:''}<button class="round" data-act="ask" ${id} aria-label="Supprimer">${ico('del')}</button></div>
 <h1>${esc(c.name)}</h1>${c.series?`<button class="serie" data-act="series" data-name="${esc(c.series)}">${esc(c.series)} →</button>`:''}<div class="pic">${pic(c)}</div>
-<div class="in"><div class="box price" style="margin:0 0 30px"><div><span class="soft">Valeur</span><b>${c.value?eur(c.value):'À noter'}</b>${g===null?'':`<small class="${g<0?'down':'up'}">${signed(g)} (${pct(g,c.paid)}) sur le prix payé</small>`}</div><button data-act="price" ${id}>${c.value?'Changer':'Noter la valeur'}</button></div>
+<div class="in"><div class="box price" style="margin:0 0 14px"><div><span class="soft">Valeur</span><b>${c.value?eur(c.value):'À noter'}</b>${g===null?'':`<small class="${g<0?'down':'up'}">${signed(g)} (${pct(g,c.paid)}) sur le prix payé</small>`}</div><button data-act="price" ${id}>${c.value?'Changer':'Noter la valeur'}</button></div>
+<div class="stack" style="margin:0 0 30px;gap:8px"><a class="btn" target="_blank" rel="noopener" href="${esc(vintedUrl(priceQ(c)))}">Voir les prix sur Vinted</a><p class="soft" style="font-size:14px;padding:0 12px">Sans compte. Ce sont les prix demandés par les vendeurs.</p></div>
 <dl class="info">${infoOf(c).map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>${c.memo?`<div class="box" style="margin-top:28px"><span class="soft">Remarque</span><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(c.memo)}</p></div>`:''}
-<div class="stack" style="margin-top:24px"><a class="btn" target="_blank" rel="noopener" href="${esc(ebayUrl(ebayQ(c)))}">Prix vendus sur eBay</a><a class="btn" target="_blank" rel="noopener" href="${esc(wwUrl(c.toy||c.name))}">Voir sur Wheel Wonderland</a></div></div>
+<div class="stack" style="margin-top:24px"><a class="btn" target="_blank" rel="noopener" href="${esc(wwUrl(c.toy||c.name))}">Voir sur Wheel Wonderland</a></div></div>
 <div class="dock"><div>${c.status==='own'?`<button data-act="less" ${id} aria-label="Retirer un exemplaire">${ico('minus')}</button><span aria-label="${plural(c.qty,'exemplaire')}">${c.qty}</span><button data-act="more" ${id} aria-label="Ajouter un exemplaire">${ico('plus')}</button>`:`<button data-act="found" ${id} style="font-size:16px">Je l’ai trouvée</button>`}</div><div><button class="${c.fav?'fav':''}" data-act="fav" ${id} aria-label="${c.fav?'Retirer des favoris':'Ajouter aux favoris'}" aria-pressed="${c.fav}">${ico('star')}</button><button data-act="lists" ${id} aria-label="Ajouter à une liste">${ico('list')}</button></div></div>`}
 function show(id){shown=id;fiche();if(!$('fiche').open)$('fiche').showModal();$('fiche').scrollTop=0}
 
@@ -348,7 +351,7 @@ const ACT={
  series:(c,d)=>{if($('fiche').open)$('fiche').close();toScope({},()=>{$('fSeries').value=d.name;list()})},
  sorted:(c,d)=>toScope({},()=>{$('sort').value=d.sort;list()}),tab:(c,d)=>go(d.tab),
  dellist:async()=>{const n=scope.list,ids=cars.filter(c=>c.lists.includes(n)).map(c=>c.id);for(const i of ids)await edit(i,c=>{c.lists=c.lists.filter(x=>x!==n)});scope={};sub='lists';garage();toast('Liste supprimée, tes voitures restent',async()=>{for(const i of ids)await edit(i,c=>{c.lists=[...c.lists,n]})})},
- chase:()=>{const q=$('dq').value.trim(),t=/^[a-z]{3}\d{2}$/i.test(q);open(null,{status:'hunt',[t?'toy':'name']:t?q.toUpperCase():q});dirty=true},
+ chase:()=>{const q=$('dq').value.trim(),t=isToy(q);open(null,{status:'hunt',[t?'toy':'name']:t?q.toUpperCase():q});dirty=true},
  rename:()=>sheet(`<h2>Ton nom</h2><form class="newl" id="newName" style="padding:0;margin-top:16px" autocomplete="off"><input name="n" maxlength="40" aria-label="Ton nom" value="${esc(store('hwg-name')||'')}"><button class="main">OK</button></form>`),
  new:(c,d)=>{unsheet();open();if(d.in)$(d.in).click();else{$(d.focus).focus();$(d.focus).scrollIntoView({block:'center'})}}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const c=b.dataset.id?byId(b.dataset.id):null;if(b.dataset.id&&!c)return;ACT[b.dataset.act](c,b.dataset)});
@@ -367,7 +370,7 @@ function open(c,preset){cur=c||null;blob=null;dirty=false;const d=c||{status:vie
  for(const i of['leave','err','scanMsg','scanPick'])$(i).hidden=true;$('ok').disabled=false;hints();$('dlg').showModal();$('dlg').scrollTop=0}
 function hints(){const n=norm($('name').value),ty=toyOf({toy:$('toy').value}),o=(n||ty)&&cars.filter(c=>c.id!==cur?.id&&((n&&norm(c.name)===n)||(ty&&c.toy===ty))),m=o&&o.find(c=>c.status==='own'),w=o&&o.find(c=>c.status==='hunt'),x=m||w;$('dup').hidden=!x;
  if(x){const det=[x.series,x.year].filter(Boolean).join(', ');$('dup').firstElementChild.textContent=m?`Attention, tu as déjà cette voiture${det?' ('+det+')':''}, en ${x.qty} exemplaire${x.qty>1?'s':''}.`:'Cette voiture est dans ta liste à chasser !';$('plus').textContent=m?'J’en ai un de plus':'Je l’ai trouvée';$('plus').hidden=!!cur;$('plus').dataset.id=x.id}
- $('ebay').hidden=!n;$('ww').hidden=!(n||ty);$('ww').href=wwUrl(ty||$('name').value.trim());$('ebay').href=ebayUrl(ebayQ({brand:$('brand').value,name:$('name').value,tag:$('tag').value,year:$('year').value}))}
+ $('prices').hidden=!n;$('ww').hidden=!(n||ty);$('ww').href=wwUrl(ty||$('name').value.trim());$('prices').href=vintedUrl(priceQ({brand:$('brand').value,name:$('name').value,tag:$('tag').value}))}
 form.oninput=e=>{if(e.target.type==='file')return;dirty=true;hints()};
 const shut=()=>$('dlg').close();
 function tryClose(){if(dirty){$('leave').hidden=false;$('dlg').scrollTop=0;$('leaveYes').focus()}else shut()}
