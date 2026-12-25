@@ -90,14 +90,14 @@ nav #add{width:64px;height:64px;border-radius:50%;background:var(--sun);color:#2
 dialog{border:0;padding:0;margin:0 auto;width:100%;max-width:640px;height:100%;max-height:100%;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
 .bar{position:sticky;top:0;z-index:2;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px}.bar h2{font-size:21px}.bar button{background:none;color:#fff}
 form{padding:16px 16px 40px;display:grid;gap:14px}label.f{display:grid;gap:4px;font-weight:500}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#big{border-radius:16px;color:var(--red)}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips button{background:var(--sun);color:#221417;font-size:19px;letter-spacing:.04em}#scanMsg{margin-top:8px}.say{background:var(--warn);border-radius:12px;padding:12px 14px}.say button,.say .btn{margin-top:10px;width:100%;background:var(--sun);color:#221417}
+#big{border-radius:16px;color:var(--red)}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips button{background:var(--sun);color:#221417;font-size:19px;letter-spacing:.04em}#scanMsg{margin-top:8px}.paste{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}.say{background:var(--warn);border-radius:12px;padding:12px 14px}.say button,.say .btn{margin-top:10px;width:100%;background:var(--sun);color:#221417}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:12px;padding:4px}.seg label{display:grid;place-items:center;min-height:46px;border-radius:9px;font-weight:700;cursor:pointer}.seg input{position:absolute;opacity:0;width:1px;min-height:0;height:1px}.seg label:has(:checked){background:var(--red);color:#fff}.seg label:has(:focus-visible){outline:3px solid var(--sun)}
 </style>
 <dialog id="dlg" aria-labelledby="dt"><div class="bar"><h2 id="dt">Nouvelle voiture</h2><button id="close" type="button">Fermer</button></div>
 <form id="form" autocomplete="off" novalidate>
 <div class="say" id="leave" hidden>Tu n’as pas enregistré tes changements.<button type="button" id="leaveYes">Quitter sans enregistrer</button></div>
 <div class="pic" id="big"></div>
-<div id="scanBox"><label class="btn sun" for="scanIn" style="width:100%">Scanner le numéro de la carte</label><input id="scanIn" type="file" accept="image/*" capture="environment" hidden><p id="scanMsg" class="soft" role="status" hidden></p><div id="scanPick" class="chips" hidden></div></div>
+<div id="scanBox"><label class="btn sun" for="scanIn" style="width:100%">Scanner le numéro de la carte</label><input id="scanIn" type="file" accept="image/*" capture="environment" hidden><p id="scanMsg" class="soft" role="status" hidden></p><div id="scanPick" class="chips" hidden></div><div class="paste"><input id="wwIn" type="text" inputmode="url" autocomplete="off" placeholder="Coller le lien Wheel Wonderland" aria-label="Lien ou titre Wheel Wonderland"><button type="button" id="wwGo">Remplir</button></div></div>
 <div class="two" id="photoBtns"><label class="btn" for="cam">Prendre une photo</label><label class="btn" for="gal">Choisir une image</label></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden><input id="gal" type="file" accept="image/*" hidden>
 <div class="seg"><label><input type="radio" name="status" value="own">Je l’ai</label><label><input type="radio" name="status" value="hunt">Je la cherche</label></div>
@@ -209,6 +209,20 @@ $('scanIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
  catch(x){scanSay(x==='off'?'Il faut Internet la première fois pour lire les numéros. Tu peux aussi le taper.':'La lecture n’a pas marché. Réessaie, ou tape le numéro.')}
  finally{lbl.style.pointerEvents='';lbl.style.opacity=''}};
 $('scanPick').onclick=e=>{const b=e.target.closest('[data-t]');if(b){setToy(b.dataset.t);scanSay(`Numéro ${b.dataset.t} noté. Touche « Voir la fiche sur Wheel Wonderland » pour retrouver la voiture.`)}};
+
+const cap=w=>w.replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\b(Gt|Gtr|Rs|Srt|Bmw|Vw|Amg|Rx|Jdm|Lb|Nsx|Wrx|Sti)\b/g,m=>m.toUpperCase());
+function fromWW(raw){raw=String(raw||'').replace(/\s+/g,' ').trim();const out={},urlM=raw.match(/https?:\/\/\S*wheelwonderland\.com\S*/i),t=raw.replace(/https?:\/\/\S+/g,'').replace(/\s*\|\s*Wheel Wonderland.*$/i,'').replace(/^Hot Wheels\s+/i,'').trim();
+ const toy=(t.match(/\b([A-Z]{3}\d{2})\b/)||[])[1];if(toy)out.toy=toy;
+ if(t){const parts=t.split(/\s+[–—-]\s+/),head=parts[0].split(' · '),rest=(parts.length>1?parts.slice(1).join(' · '):head.slice(1).join(' · ')).split(' · ').map(x=>x.replace(/\b[A-Z]{3}\d{2}\b/,'').trim()).filter(Boolean);
+  const y=head[0].match(/^(.*?)\s+((?:19|20)\d\d)$/);if(y){out.name=y[1];out.year=y[2]}else out.name=head[0].replace(/\b[A-Z]{3}\d{2}\b/,'').trim();if(rest.length)out.series=rest.join(' - ')}
+ if(urlM&&!out.name){try{const seg=new URL(urlM[0]).pathname.split('/').filter(Boolean),last=seg[seg.length-1]||'',sec=seg[seg.length-2]||'';let w=last;const tm=w.match(/-([a-z]{3}\d{2})$/);if(tm){out.toy=out.toy||tm[1].toUpperCase();w=w.slice(0,-6)}
+  const ym=w.match(/-((?:19|20)\d\d)$/);if(ym){out.year=ym[1];w=w.slice(0,-5)}const ys=sec.match(/(?:19|20)\d\d/);if(!out.year&&ys)out.year=ys[0];if(/-silver$/.test(w))out.series='Silver Series';w=w.replace(/-(silver|premium)$/,'');if(w)out.name=cap(w.replace(/-/g,' '));out.fromUrl=true}catch{}}
+ if(urlM)out.url=urlM[0];return out}
+function applyWW(raw){const d=fromWW(raw);if(!d.url&&!d.toy){scanSay('Je ne reconnais pas ce lien. Copie le lien d’une fiche de voiture Wheel Wonderland.');return false}
+ for(const k of['name','toy','year','series'])if(d[k])$(k).value=k==='name'||k==='series'?text(d[k],120):d[k];if(!$('brand').value)$('brand').value='Hot Wheels';
+ if(d.url&&!$('memo').value)$('memo').value='Fiche : '+d.url.replace(/^https?:\/\//,'');dirty=true;hints();$('wwIn').value='';
+ scanSay(d.fromUrl?'C’est rempli à partir du lien. Vérifie le nom, puis ajoute la couleur et le prix.':'C’est rempli ! Ajoute la couleur, la rareté et le prix si tu veux, puis enregistre.');return true}
+$('wwGo').onclick=()=>applyWW($('wwIn').value);$('wwIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();applyWW($('wwIn').value)}};
 const fail=t=>{$('err').textContent=t;$('err').hidden=false;$('err').scrollIntoView({block:'center'})};
 
 const body=c=>{const{id,...b}=c;return clean(b)};
